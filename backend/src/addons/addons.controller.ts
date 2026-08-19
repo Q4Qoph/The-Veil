@@ -36,7 +36,7 @@ export class AddonsController {
   }
 
   @Get('providers')
-  async listProviders(@Query('category') category?: ProviderCategory) {
+  async listProviders(@Query('category') category?: string) {
     return this.addonsService.listProviders(category);
   }
 
@@ -55,6 +55,12 @@ export class AddonsController {
 
   @Get('orders/client')
   async getMyOrders(@Req() req: Request) {
+    const user = req.user as any;
+    return this.addonsService.getMyAddonOrders(user.id);
+  }
+
+  @Get('orders/me')
+  async getMyOrdersAlias(@Req() req: Request) {
     const user = req.user as any;
     return this.addonsService.getMyAddonOrders(user.id);
   }

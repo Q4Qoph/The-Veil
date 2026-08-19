@@ -46,10 +46,11 @@ export class BookingsService {
     // Validate check-in/check-out dates
     const checkInDate = new Date(checkIn);
     const checkOutDate = new Date(checkOut);
-    const now = new Date();
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
 
-    if (checkInDate < now) {
-      throw new BadRequestException('Check-in date must be in the future');
+    if (checkInDate < startOfToday) {
+      throw new BadRequestException('Check-in date cannot be in the past');
     }
     if (checkOutDate <= checkInDate) {
       throw new BadRequestException('Check-out must be after check-in');

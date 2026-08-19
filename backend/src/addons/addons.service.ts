@@ -70,11 +70,23 @@ export class AddonsService {
     return provider;
   }
 
-  async listProviders(category?: ProviderCategory): Promise<ServiceProvider[]> {
+  async listProviders(categoryQuery?: string): Promise<ServiceProvider[]> {
     const where: any = { verificationStatus: ProviderVerificationStatus.VERIFIED };
-    if (category) {
-      where.category = category;
+
+    if (categoryQuery && categoryQuery.trim() !== '') {
+      const cat = categoryQuery.toLowerCase().trim();
+      if (cat === 'transport' || cat === 'chauffeur') {
+        where.category = ProviderCategory.CHAUFFEUR;
+      } else if (cat === 'chef') {
+        where.category = ProviderCategory.CHEF;
+      } else if (cat === 'companion') {
+        where.category = ProviderCategory.COMPANION;
+      } else {
+        // Unknown category query, return empty list safely
+        return [];
+      }
     }
+
     return this.providerRepository.find({
       where,
       relations: { user: true },

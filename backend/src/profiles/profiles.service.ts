@@ -92,13 +92,22 @@ export class ProfilesService {
   }
 
   async getProfile(userId: string): Promise<Profile> {
-    const profile = await this.profileRepository.findOne({
+    const user = await this.userRepository.findOne({ where: { id: userId } });
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    let profile = await this.profileRepository.findOne({
       where: { user: { id: userId } },
       relations: { user: true },
     });
 
     if (!profile) {
-      throw new NotFoundException('Profile not found');
+      profile = this.profileRepository.create({
+        user,
+        kycStatus: 'pending',
+      });
+      profile = await this.profileRepository.save(profile);
     }
 
     return profile;

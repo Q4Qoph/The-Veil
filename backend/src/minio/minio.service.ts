@@ -38,4 +38,8 @@ export class MinioService {
       7 * 24 * 60 * 60,
     );
   }
+
+  async getObject(bucketName: string, fileName: string): Promise<any> {
+    return await this.minioClient.getObject(bucketName, fileName);
+  }
 }
