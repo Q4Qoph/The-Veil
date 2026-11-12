@@ -27,6 +27,12 @@ export class ProfilesService {
       nationalIdNumber?: string;
     },
   ): Promise<Profile> {
+    // Inline controller types do not provide runtime validation metadata.
+    data = Object.fromEntries(
+      Object.entries(data).filter(([key]) =>
+        ['firstName', 'lastName', 'dateOfBirth', 'bio', 'nationalIdNumber'].includes(key),
+      ),
+    );
     const user = await this.userRepository.findOne({ where: { id: userId } });
     if (!user) {
       throw new NotFoundException('User not found');

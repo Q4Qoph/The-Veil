@@ -44,8 +44,10 @@ import { AdminModule } from './admin/admin.module';
           ServiceProvider,
           AddonOrder,
         ],
-        synchronize: true,
-        logging: true,
+        synchronize: configService.get('DB_SYNCHRONIZE') === 'true' ||
+          (configService.get('DB_SYNCHRONIZE') === undefined &&
+            configService.get('NODE_ENV') !== 'production'),
+        logging: configService.get('DB_LOGGING') === 'true',
       }),
       inject: [ConfigService],
     }),

@@ -4,6 +4,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from './entities/user.entity';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
+import { AdminGuard } from './guards/admin.guard';
 import { MinioService } from './minio/minio.service';
 import type { Response } from 'express';
 
@@ -36,13 +37,7 @@ export class AppController {
       res.setHeader('Content-Type', 'image/jpeg');
       stream.pipe(res);
     } catch {
-      try {
-        const kycStream = await this.minioService.getObject('kyc-documents', fullPath);
-        res.setHeader('Content-Type', 'image/jpeg');
-        kycStream.pipe(res);
-      } catch {
-        res.status(404).send('Image not found');
-      }
+      res.status(404).send('Image not found');
     }
   }
 
@@ -65,7 +60,7 @@ export class AppController {
 
   // This endpoint is now PROTECTED. You need a JWT token to access it.
   @Post('users')
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, AdminGuard)
   async createUser(@Body() body: { phone: string; email: string }) {
     const user = this.userRepository.create({
       phone: body.phone,
@@ -76,7 +71,7 @@ export class AppController {
   }
 
   @Get('users')
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, AdminGuard)
   async getUsers() {
     return this.userRepository.find();
   }

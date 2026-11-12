@@ -35,4 +35,20 @@ describe('ProfilesService', () => {
   it('should be defined', () => {
     expect(service).toBeDefined();
   });
+
+  it('does not allow profile updates to replace ownership or verification status', async () => {
+    const user = { id: 'member-id', isAdmin: false };
+    const profile = { user, firstName: 'Before', kycStatus: 'pending' };
+    mockRepo.findOne.mockResolvedValueOnce(user).mockResolvedValueOnce(profile);
+    mockRepo.save.mockImplementationOnce(async (value) => value);
+
+    const result = await service.createOrUpdateProfile(user.id, {
+      firstName: 'After', user: { id: 'other-member', isAdmin: true },
+      kycStatus: 'verified',
+    } as any);
+
+    expect(result.firstName).toBe('After');
+    expect(result.user).toBe(user);
+    expect(result.kycStatus).toBe('pending');
+  });
 });
